@@ -1,0 +1,20 @@
+{
+  "artifactType": "audio-asset",
+  "schemaVersion": "2.0.0",
+  "requiredContentFields": [
+    "title",
+    "audience",
+    "status",
+    "narration",
+    "voiceStyle",
+    "targetDuration",
+    "sourceReferences"
+  ],
+  "qualityRules": [
+    "Must be grounded in the knowledge base.",
+    "Must not invent unsupported claims.",
+    "Must include a narration field suitable for direct TTS rendering.",
+    "Must include sourceReferences.",
+    "Must be renderable into a real audio file."
+  ]
+}

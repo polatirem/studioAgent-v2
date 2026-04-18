@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Audio Script Artifact",
+  "description": "A podcast-style narration outline for audio overview production.",
+  "type": "object",
+  "required": ["artifactType", "schemaVersion", "content", "provenance"],
+  "properties": {
+    "artifactType": { "const": "audio-script" },
+    "schemaVersion": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "provenance": { "type": "object" },
+    "content": {
+      "type": "object",
+      "required": ["title", "totalDurationSeconds", "segments"],
+      "properties": {
+        "title": { "type": "string" },
+        "totalDurationSeconds": { "type": "integer", "minimum": 60 },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "role"],
+            "properties": {
+              "name": { "type": "string" },
+              "role": { "type": "string" }
+            }
+          }
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["id", "startSeconds", "speaker", "line", "sourceReference"],
+            "properties": {
+              "id": { "type": "string" },
+              "startSeconds": { "type": "integer", "minimum": 0 },
+              "speaker": { "type": "string" },
+              "line": { "type": "string", "minLength": 10 },
+              "sourceReference": { "type": "string" },
+              "tone": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

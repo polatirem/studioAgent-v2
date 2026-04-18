@@ -1,0 +1,16 @@
+node_modules/
+outputs/*.json
+outputs/*.html
+outputs/*.pptx
+outputs/*.pdf
+outputs/*.svg
+outputs/*.md
+!outputs/.gitkeep
+.env
+.env.local
+*.log
+.DS_Store
+.vscode/
+.idea/
+coverage/
+.claude-cache/

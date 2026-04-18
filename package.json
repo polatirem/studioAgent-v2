@@ -1,0 +1,56 @@
+{
+  "name": "studio-agent",
+  "version": "2.0.0",
+  "description": "A NotebookLM-style artifact compiler that transforms a knowledge base into reusable, source-grounded artifacts (executive summary, slide deck, quiz, FAQ, worksheet, audio script, infographic) using real LLM calls with a Generator-Critic pattern.",
+  "keywords": [
+    "studio-agent",
+    "artifacts",
+    "knowledge-base",
+    "notebooklm",
+    "llm",
+    "claude",
+    "artifact-compiler",
+    "generator-critic"
+  ],
+  "license": "MIT",
+  "author": "",
+  "main": "src/index.js",
+  "bin": {
+    "studio-agent": "bin/studio-agent"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./artifacts": "./src/artifacts/index.js",
+    "./schemas": "./src/schemas/index.js",
+    "./pipeline": "./src/pipeline/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "schemas/",
+    "README.md",
+    "LICENSE",
+    "ITERATIONS.md",
+    "idea.md"
+  ],
+  "scripts": {
+    "start": "node bin/studio-agent compile",
+    "compile": "node bin/studio-agent compile",
+    "test": "node test/smoke.js",
+    "pack-dry": "npm pack --dry-run"
+  },
+  "dependencies": {
+    "ajv": "^8.12.0",
+    "ajv-formats": "^2.1.1",
+    "commander": "^11.1.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "multer": "^2.1.1",
+    "openai": "^6.34.0",
+    "pptxgenjs": "^3.12.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "type": "commonjs"
+}

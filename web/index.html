@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Agent</title>
+  <style>
+    :root {
+      --bg-1: #eef2ff;
+      --bg-2: #ecfeff;
+      --bg-3: #f8fafc;
+      --panel: rgba(255,255,255,0.82);
+      --panel-strong: rgba(255,255,255,0.94);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #14243d;
+      --muted: #607086;
+      --primary: #5b4df7;
+      --primary-2: #4338ca;
+      --accent: #0ea5a4;
+      --accent-2: #14b8a6;
+      --danger: #ef4444;
+      --success: #16a34a;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.10);
+      --shadow-hover: 0 22px 52px rgba(15, 23, 42, 0.16);
+      --radius: 22px;
+      --radius-sm: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #dbeafe 0%, transparent 28%),
+        radial-gradient(circle at top right, #ddd6fe 0%, transparent 30%),
+        radial-gradient(circle at bottom left, #ccfbf1 0%, transparent 25%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2) 45%, var(--bg-3));
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(120deg, rgba(255,255,255,0.18), transparent 40%),
+        linear-gradient(300deg, rgba(255,255,255,0.12), transparent 35%);
+      pointer-events: none;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: 86px 1fr;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: rgba(255,255,255,0.72);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 8px 30px rgba(15,23,42,0.06);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .badge {
+      background: rgba(91, 77, 247, 0.10);
+      color: var(--primary-2);
+      border: 1px solid rgba(91, 77, 247, 0.18);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+
+    .generate-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 14px 28px rgba(79,70,229,0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 32px rgba(79,70,229,0.32);
+    }
+
+    .workspace {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 330px 1fr 320px;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .panel:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .panel-header {
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.90), rgba(255,255,255,0.65)),
+        linear-gradient(120deg, rgba(79,70,229,0.05), rgba(20,184,166,0.04));
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 14px;
+      background: rgba(255,255,255,0.88);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    input[type="file"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(91,77,247,0.45);
+      box-shadow: 0 0 0 4px rgba(91,77,247,0.10);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white;
+      box-shadow: 0 16px 28px rgba(79,70,229,0.24);
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 34px rgba(79,70,229,0.28);
+    }
+
+    .secondary-btn {
+      background: linear-gradient(135deg, rgba(20,184,166,0.10), rgba(20,184,166,0.05));
+      color: #0f766e;
+      border: 1px solid rgba(20,184,166,0.18);
+    }
+
+    .secondary-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .preview-hero {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at top right, rgba(79,70,229,0.12), transparent 32%),
+        radial-gradient(circle at top left, rgba(20,184,166,0.12), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.74));
+    }
+
+    .preview-hero h2 {
+      margin: 0 0 10px;
+      font-size: 38px;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+    }
+
+    .preview-hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 760px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      background: rgba(255,255,255,0.75);
+      color: var(--primary-2);
+      padding: 10px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid rgba(91,77,247,0.15);
+      box-shadow: 0 4px 10px rgba(15,23,42,0.04);
+      animation: floatChip 3.2s ease-in-out infinite;
+    }
+
+    .chip:nth-child(2) { animation-delay: 0.4s; }
+    .chip:nth-child(3) { animation-delay: 0.8s; }
+
+    @keyframes floatChip {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .preview-body {
+      padding: 18px 22px 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .artifact-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: var(--panel-strong);
+      box-shadow: 0 8px 20px rgba(15,23,42,0.04);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .artifact-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px rgba(15,23,42,0.08);
+    }
+
+    .artifact-card h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .artifact-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .links {
+      display: grid;
+      gap: 10px;
+    }
+
+    .file-link {
+      display: block;
+      text-decoration: none;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      color: var(--text);
+      font-weight: 700;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .file-link:hover {
+      background: #eef4ff;
+      border-color: rgba(91,77,247,0.25);
+      transform: translateX(4px);
+    }
+
+    .status-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(248,250,252,0.86);
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .meta-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .meta-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      background: rgba(255,255,255,0.9);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .meta-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px rgba(15,23,42,0.07);
+    }
+
+    .meta-item small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .meta-item strong {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 540px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: white;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .loading {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loading::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,0.45),
+        transparent
+      );
+      animation: shimmer 1.25s infinite;
+    }
+
+    @keyframes shimmer {
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .pulse {
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    @media (max-width: 1260px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Studio Agent</h1>
+        <p>NotebookLM-style source-grounded artifact studio</p>
+      </div>
+      <div class="topbar-right">
+        <div class="badge" id="providerBadge">Provider: Claude</div>
+        <button class="generate-btn" form="uploadForm" type="submit">Generate</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Knowledge Base</h2>
+          <p class="panel-subtitle">Kaynağı yükle, artifact türünü seç, üretimi başlat.</p>
+        </div>
+        <div class="panel-body">
+          <form id="uploadForm" class="stack">
+            <div>
+              <label for="knowledgeBase">Knowledge Base (.md)</label>
+              <input type="file" id="knowledgeBase" name="knowledgeBase" accept=".md" required />
+            </div>
+
+            <div>
+              <label for="artifactType">Artifact Türü</label>
+              <select id="artifactType" name="artifactType">
+                <option value="executive-summary">Executive Summary</option>
+                <option value="slide-deck">Slide Deck</option>
+                <option value="quiz">Quiz</option>
+                <option value="faq">FAQ</option>
+                <option value="worksheet">Worksheet</option>
+                <option value="audio-script">Audio Script</option>
+                <option value="infographic">Infographic</option>
+                <option value="video-package">Video Package</option>
+                <option value="teaching-outline">Teaching Outline</option>
+                <option value="summary-notes">Summary Notes</option>
+                <option value="decision-card">Decision Card</option>
+              </select>
+            </div>
+
+            <button class="primary-btn" type="submit">Artifact Üret</button>
+            <button class="secondary-btn" type="button" id="clearBtn">Sonucu Temizle</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="preview-hero">
+          <h2>Artifact Preview Studio</h2>
+          <p>
+            Burada üretilen artifact’in özeti, çıktı dosyaları ve canlı önizleme alanı gösterilir.
+          </p>
+          <div class="chips">
+            <div class="chip">Source-grounded</div>
+            <div class="chip">Schema-validated</div>
+            <div class="chip">NotebookLM-style workflow</div>
+          </div>
+        </div>
+
+        <div class="preview-body">
+          <div class="artifact-card" id="generationCard">
+            <h3>Generation Result</h3>
+            <p id="resultSummary">Henüz artifact üretilmedi.</p>
+          </div>
+
+          <div class="artifact-card">
+            <h3>Output Files</h3>
+            <div id="fileLinks" class="links">
+              <div class="status-box">Henüz dosya üretilmedi.</div>
+            </div>
+          </div>
+
+          <div class="artifact-card">
+            <h3>Live Preview</h3>
+            <iframe
+              id="artifactPreview"
+              class="preview-frame"
+              title="Artifact Preview"
+            ></iframe>
+          </div>
+
+          <div class="artifact-card">
+            <h3>Raw Response</h3>
+            <div id="result" class="status-box">Bekleniyor...</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Run Metadata</h2>
+          <p class="panel-subtitle">Artifact üretimi ile ilgili özet bilgiler.</p>
+        </div>
+        <div class="panel-body">
+          <div class="meta-grid">
+            <div class="meta-item">
+              <small>Artifact</small>
+              <strong id="metaArtifact">-</strong>
+            </div>
+            <div class="meta-item">
+              <small>LLM Calls</small>
+              <strong id="metaCalls">-</strong>
+            </div>
+            <div class="meta-item">
+              <small>Duration</small>
+              <strong id="metaDuration">-</strong>
+            </div>
+            <div class="meta-item">
+              <small>Status</small>
+              <strong id="metaStatus">Bekleniyor</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    const resultBox = document.getElementById("result");
+    const resultSummary = document.getElementById("resultSummary");
+    const fileLinks = document.getElementById("fileLinks");
+    const artifactPreview = document.getElementById("artifactPreview");
+    const clearBtn = document.getElementById("clearBtn");
+    const providerBadge = document.getElementById("providerBadge");
+    const generationCard = document.getElementById("generationCard");
+
+    const metaArtifact = document.getElementById("metaArtifact");
+    const metaCalls = document.getElementById("metaCalls");
+    const metaDuration = document.getElementById("metaDuration");
+    const metaStatus = document.getElementById("metaStatus");
+
+    function setLoadingState() {
+      resultBox.textContent = "Üretiliyor...";
+      resultSummary.textContent = "LLM çalışıyor, artifact üretiliyor...";
+      fileLinks.innerHTML = `<div class="status-box pulse">Dosyalar hazırlanıyor...</div>`;
+      artifactPreview.src = "";
+      metaStatus.textContent = "Çalışıyor";
+      generationCard.classList.add("loading");
+    }
+
+    function clearLoadingState() {
+      generationCard.classList.remove("loading");
+    }
+
+    clearBtn.addEventListener("click", () => {
+      resultBox.textContent = "Bekleniyor...";
+      resultSummary.textContent = "Henüz artifact üretilmedi.";
+      fileLinks.innerHTML = `<div class="status-box">Henüz dosya üretilmedi.</div>`;
+      artifactPreview.src = "";
+      metaArtifact.textContent = "-";
+      metaCalls.textContent = "-";
+      metaDuration.textContent = "-";
+      metaStatus.textContent = "Bekleniyor";
+      providerBadge.textContent = "Provider: Claude";
+      form.reset();
+      clearLoadingState();
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      setLoadingState();
+
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch("/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+        resultBox.textContent = JSON.stringify(data, null, 2);
+
+        if (!data.ok) {
+          resultSummary.textContent = data.error || "Bir hata oluştu.";
+          fileLinks.innerHTML = `<div class="status-box">Çıktı üretilemedi.</div>`;
+          artifactPreview.src = "";
+          metaStatus.textContent = "Hata";
+          clearLoadingState();
+          return;
+        }
+
+        resultSummary.textContent = `${data.artifactType} başarıyla üretildi.`;
+
+        metaArtifact.textContent = data.artifactType || "-";
+        metaCalls.textContent = data.stats?.llmCalls ?? "-";
+        metaDuration.textContent = data.stats?.durationMs ? `${data.stats.durationMs} ms` : "-";
+        metaStatus.textContent = "Tamamlandı";
+
+        let html = "";
+        let previewSet = false;
+
+        if (data.produced && data.produced.length > 0) {
+          data.produced.forEach((item) => {
+            const paths = item.outPath.split(",").map((p) => p.trim());
+
+            paths.forEach((p) => {
+              const fileName = p.replace("outputs\\", "").replace("outputs/", "");
+              const previewUrl = `/outputs/${fileName}`;
+
+              if (
+                !previewSet &&
+                (
+                  fileName.endsWith(".html") ||
+                  fileName.endsWith(".svg") ||
+                  fileName.endsWith(".md") ||
+                  fileName.endsWith(".json")
+                )
+              ) {
+                artifactPreview.src = previewUrl;
+                previewSet = true;
+              }
+
+              html += `
+                <a class="file-link" href="${previewUrl}" target="_blank">
+                  📄 ${fileName}
+                </a>
+              `;
+            });
+          });
+        }
+
+        if (!html) {
+          html = `<div class="status-box">Çıktı dosyası bulunamadı.</div>`;
+        }
+
+        fileLinks.innerHTML = html;
+        clearLoadingState();
+      } catch (error) {
+        resultBox.textContent = error.message;
+        resultSummary.textContent = "İstek sırasında hata oluştu.";
+        fileLinks.innerHTML = `<div class="status-box">Sunucuya ulaşılamadı.</div>`;
+        artifactPreview.src = "";
+        metaStatus.textContent = "Hata";
+        clearLoadingState();
+      }
+    });
+  </script>
+</body>
+</html>

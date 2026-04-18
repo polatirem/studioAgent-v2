@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Quiz Artifact",
+  "type": "object",
+  "required": ["artifactType", "schemaVersion", "content", "provenance"],
+  "properties": {
+    "artifactType": { "const": "quiz" },
+    "schemaVersion": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "provenance": {
+      "type": "object",
+      "required": ["sourcePath", "sourceHash"],
+      "properties": {
+        "sourcePath": { "type": "string" },
+        "sourceHash": { "type": "string" },
+        "model": { "type": "string" },
+        "llmCalls": { "type": "integer" }
+      }
+    },
+    "content": {
+      "type": "object",
+      "required": ["title", "questions"],
+      "properties": {
+        "title": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 15,
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "difficulty", "question", "answer", "sourceReference"],
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "enum": ["fact-recall", "interpretation", "comparison", "method-selection", "critical-thinking"] },
+              "difficulty": { "enum": ["easy", "medium", "hard"] },
+              "question": { "type": "string", "minLength": 10 },
+              "answer": { "type": "string", "minLength": 5 },
+              "sourceReference": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

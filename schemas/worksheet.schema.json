@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Worksheet Artifact",
+  "type": "object",
+  "required": ["artifactType", "schemaVersion", "content", "provenance"],
+  "properties": {
+    "artifactType": { "const": "worksheet" },
+    "schemaVersion": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "provenance": { "type": "object" },
+    "content": {
+      "type": "object",
+      "required": ["title", "learningGoals", "exercises", "answerKey"],
+      "properties": {
+        "title": { "type": "string" },
+        "audience": { "type": "string" },
+        "learningGoals": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        },
+        "exercises": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["id", "prompt", "skillType", "sourceReference"],
+            "properties": {
+              "id": { "type": "string" },
+              "prompt": { "type": "string", "minLength": 10 },
+              "skillType": { "type": "string" },
+              "sourceReference": { "type": "string" }
+            }
+          }
+        },
+        "answerKey": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    }
+  }
+}

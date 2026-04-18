@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Infographic Artifact",
+  "description": "A data-focused visual abstract rendered as SVG.",
+  "type": "object",
+  "required": ["artifactType", "schemaVersion", "content", "provenance"],
+  "properties": {
+    "artifactType": { "const": "infographic" },
+    "schemaVersion": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "provenance": { "type": "object" },
+    "content": {
+      "type": "object",
+      "required": ["title", "heroMetric", "panels"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "heroMetric": {
+          "type": "object",
+          "required": ["value", "label"],
+          "properties": {
+            "value": { "type": "string" },
+            "label": { "type": "string" },
+            "sourceReference": { "type": "string" }
+          }
+        },
+        "panels": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["heading", "body", "sourceReference"],
+            "properties": {
+              "heading": { "type": "string" },
+              "body": { "type": "string" },
+              "metric": { "type": "string" },
+              "sourceReference": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

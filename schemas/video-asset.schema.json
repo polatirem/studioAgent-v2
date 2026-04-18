@@ -1,0 +1,20 @@
+{
+  "artifactType": "video-asset",
+  "schemaVersion": "2.0.0",
+  "requiredContentFields": [
+    "title",
+    "audience",
+    "status",
+    "targetDuration",
+    "scenes",
+    "sourceReferences"
+  ],
+  "qualityRules": [
+    "Must be grounded in the knowledge base.",
+    "Must not invent unsupported claims.",
+    "Must include at least 3 scenes.",
+    "Each scene must include title, visuals, narration, and sourceReference.",
+    "Must be renderable into a real video file.",
+    "Must include sourceReferences."
+  ]
+}

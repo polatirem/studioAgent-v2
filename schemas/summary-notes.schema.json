@@ -1,0 +1,18 @@
+{
+  "artifactType": "summary-notes",
+  "schemaVersion": "2.0.0",
+  "requiredContentFields": [
+    "title",
+    "audience",
+    "status",
+    "keyPoints",
+    "sourceReferences"
+  ],
+  "qualityRules": [
+    "Must be grounded in the knowledge base.",
+    "Must not invent unsupported claims.",
+    "Must include at least 5 key points.",
+    "Each key point must be concise and source-grounded.",
+    "Must be optimized for quick review rather than full explanation."
+  ]
+}

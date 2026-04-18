@@ -1,0 +1,10 @@
+file 'C:\Users\polat\OneDrive\Masaüstü\studioAgent-v2\outputs\scene-0.png'
+duration 3
+file 'C:\Users\polat\OneDrive\Masaüstü\studioAgent-v2\outputs\scene-1.png'
+duration 3
+file 'C:\Users\polat\OneDrive\Masaüstü\studioAgent-v2\outputs\scene-2.png'
+duration 3
+file 'C:\Users\polat\OneDrive\Masaüstü\studioAgent-v2\outputs\scene-3.png'
+duration 3
+file 'C:\Users\polat\OneDrive\Masaüstü\studioAgent-v2\outputs\scene-4.png'
+duration 3

@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FAQ Artifact",
+  "type": "object",
+  "required": ["artifactType", "schemaVersion", "content", "provenance"],
+  "properties": {
+    "artifactType": { "const": "faq" },
+    "schemaVersion": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "provenance": {
+      "type": "object",
+      "required": ["sourcePath", "sourceHash"],
+      "properties": {
+        "sourcePath": { "type": "string" },
+        "sourceHash": { "type": "string" },
+        "model": { "type": "string" },
+        "llmCalls": { "type": "integer" }
+      }
+    },
+    "content": {
+      "type": "object",
+      "required": ["title", "items"],
+      "properties": {
+        "title": { "type": "string" },
+        "items": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["id", "question", "answer", "sourceReference"],
+            "properties": {
+              "id": { "type": "string" },
+              "question": { "type": "string", "minLength": 5 },
+              "answer": { "type": "string", "minLength": 10 },
+              "sourceReference": { "type": "string" },
+              "difficulty": { "enum": ["easy", "medium", "hard"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

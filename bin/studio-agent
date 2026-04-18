@@ -1,0 +1,14 @@
+#!/usr/bin/env node
+/**
+ * studio-agent CLI entry point
+ *
+ * Usage:
+ *   studio-agent compile <knowledge-base.md> [--artifact <type>] [--out <dir>]
+ *   studio-agent list-artifacts
+ *   studio-agent doctor
+ *
+ * This binary is exposed via the "bin" field in package.json,
+ * so `npm install -g studio-agent` makes the `studio-agent` command available globally.
+ */
+require("dotenv").config();
+require("../src/cli");

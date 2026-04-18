@@ -1,0 +1,21 @@
+{
+  "artifactType": "decision-card",
+  "schemaVersion": "2.0.0",
+  "requiredContentFields": [
+    "title",
+    "audience",
+    "status",
+    "decision",
+    "whyItMatters",
+    "evidence",
+    "recommendedAction",
+    "sourceReferences"
+  ],
+  "qualityRules": [
+    "Must be grounded in the knowledge base.",
+    "Must not invent unsupported claims.",
+    "Must express one clear decision-oriented takeaway.",
+    "Evidence must be source-grounded.",
+    "Recommended action must follow from the provided evidence."
+  ]
+}
