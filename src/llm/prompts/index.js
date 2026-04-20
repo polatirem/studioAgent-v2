@@ -31,15 +31,36 @@ const ARTIFACT_BRIEFS = {
     "A two-host podcast narration outline, roughly 3-5 minutes (180-300 seconds). Natural back-and-forth between hosts. Each segment has a timecode, speaker name, and line. Cover the main findings conversationally.",
 
   "audio-asset":
-    "A renderable audio artifact for direct text-to-speech generation. Must include a single clean narration field, a voiceStyle, a targetDuration, and sourceReferences. The narration must be fluent, grounded in the knowledge base, and suitable for direct conversion into a real audio file.",
+    "A renderable audio artifact for direct text-to-speech generation. Its content object must include title, audience, status, narration, voiceStyle, targetDuration, and sourceReferences. The narration must be fluent, grounded in the knowledge base, and suitable for direct conversion into a real audio file.",
 
   "infographic":
     "A visual abstract panel structure. Contains a hero metric, a title/subtitle, and 3-5 panels. Each panel has a heading, a short body sentence, and optionally a metric. Designed for SVG rendering.",
 
+  "jama-graphical-abstract":
+    `A JAMA (Journal of the American Medical Association)-style graphical abstract.
+
+REQUIRED STRUCTURE — produce exactly these visualElements in this order:
+1. type="context" layoutHint="compact"  — Population or Study Context (who/what was studied, sample size if given)
+2. type="method"  layoutHint="compact"  — Study Design or Method (how the study was conducted)
+3. type="finding" layoutHint="hero"     — KEY Finding (the single most important result; use metricValue + metricLabel for any numeric result e.g. "62%" / "Retention rate"; add chart if source has comparative numeric data)
+4. type="takeaway" layoutHint="wide"    — Meaning / Clinical Implication (what this means for practice, policy, or the field)
+
+If the document provides additional numeric outcomes, add up to 4 more elements of type "metric", "comparison", or "limitation" after the 4 above.
+
+RULES:
+- narrativeFlow must be exactly ["Question", "Method", "Findings", "Meaning"] or translated equivalents matching the document language.
+- theme.tone: use "clinical" for medical studies, "research" for academic papers, "policy" for reports/policy docs, "business" for industry docs.
+- theme.accent: choose a professional color matching the domain (JAMA red #A81E2C for clinical, teal #0D6B8C for research, navy #1A3A5C for policy).
+- metricValue and metricLabel are MANDATORY on the "finding" element if ANY numeric result exists in the source.
+- iconConcept must be semantically meaningful: choose from person, patient, office, home, burnout, retention, chart, metric, study, finding, takeaway, risk, comparison.
+- Use charts (bar or donut) ONLY when the source gives at least 2 comparable numeric values.
+- sourceReference on every element must point to the exact section/table of the knowledge base.
+- Keep all text in the language of the source document.`,
+
   "video-package":
     "A render-ready video production package. Must include a clear core message, target duration, narration style, and a structured list of scenes. Each scene must contain: title, goal, visuals (what appears on screen), narration (spoken script), and sourceReference. The result must be production-ready and scene-based, not a plain paragraph. The scenes should form a coherent flow from opening to conclusion.",
   "video-asset":
-    "A renderable video artifact for direct video generation. Must include a title, targetDuration, sourceReferences, and a structured scenes array. Each scene must include: title, visuals, narration, and sourceReference. The scenes must form a coherent short video flow and be suitable for direct rendering into a real .mp4 file.",
+    "A renderable video artifact for direct video generation. Its content object must include title, audience, status, targetDuration, sourceReferences, and scenes. Use content.scenes as the only scene list. Each scene must include exactly the render-critical fields: title, visuals, narration, and sourceReference. The scenes must form a coherent short video flow and be suitable for direct rendering into a real .mp4 file.",
   "teaching-outline":
     "A structured teaching plan for explaining the source step by step. Must include a learning objective and an ordered set of teaching sections. Each section must explain what will be taught, why it matters, and which part of the source it comes from. The output must be organized for instruction, not just summary.",
 
@@ -57,6 +78,7 @@ GROUNDING RULES (non-negotiable):
 3. If the knowledge base does not contain the information needed for a required field, state that explicitly rather than fabricating content.
 4. Do NOT soften, exaggerate, or reinterpret findings. Preserve the exact meaning of the source.
 5. If an artifact includes scenes, slides, questions, panels, or sections, each item must remain grounded in the source.
+6. For graphical abstracts, choose the visual structure from the source itself. Do not force population/intervention/outcome fields unless the document actually supports that story.
 `;
 
 const OUTPUT_RULES = `
@@ -64,6 +86,7 @@ OUTPUT RULES:
 - Respond with a SINGLE valid JSON object and NOTHING ELSE.
 - No markdown fences, no prose before or after, no comments inside the JSON.
 - The JSON must match the provided schema exactly.
+- Put artifact data under a top-level "content" object unless the schema says otherwise.
 - Use ISO-8601 for any date-time fields.
 - Keep all text fields in the same language as the source knowledge base (auto-detect).
 `;

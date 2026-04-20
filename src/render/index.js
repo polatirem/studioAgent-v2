@@ -18,7 +18,9 @@ const { renderExecutiveSummaryMd } = require("./executive-summary-md");
 const { renderWorksheetMd } = require("./worksheet-md");
 const { renderAudioScriptMd } = require("./audio-script-md");
 const { renderInfographicSvg } = require("./infographic-svg");
+const { renderJamaGraphicalAbstractSvg } = require("./jama-graphical-abstract-svg");
 const { renderVideoAsset } = require("./video-asset");
+const { ensureFile } = require("./media-utils");
 
 function writeJson(artifact, outDir) {
   const file = path.join(outDir, `${artifact.artifactType}.json`);
@@ -235,7 +237,7 @@ function renderDecisionCardMd(artifact, outDir) {
 
 async function renderArtifact(artifact, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
-  const outputs = [writeJson(artifact, outDir)];
+  const outputs = [];
 
   switch (artifact.artifactType) {
     case "slide-deck": {
@@ -276,6 +278,13 @@ async function renderArtifact(artifact, outDir) {
       break;
     }
 
+    case "jama-graphical-abstract": {
+      // Async renderer returns array: [svg, png, pdf]
+      const outFiles = await renderJamaGraphicalAbstractSvg(artifact, outDir);
+      for (const f of outFiles) outputs.push(f);
+      break;
+    }
+
     case "video-package": {
       outputs.push(renderVideoPackageMd(artifact, outDir));
       break;
@@ -306,7 +315,14 @@ async function renderArtifact(artifact, outDir) {
       break;
   }
 
-  return outputs;
+  const jsonPath = writeJson(artifact, outDir);
+  const allOutputs = [jsonPath, ...outputs];
+
+  for (const output of allOutputs) {
+    ensureFile(output, `${artifact.artifactType} render output`);
+  }
+
+  return allOutputs;
 }
 
 module.exports = { renderArtifact };

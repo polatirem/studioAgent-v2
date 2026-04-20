@@ -6,685 +6,1031 @@
   <title>Studio Agent</title>
   <style>
     :root {
-      --bg-1: #eef2ff;
-      --bg-2: #ecfeff;
-      --bg-3: #f8fafc;
-      --panel: rgba(255,255,255,0.82);
-      --panel-strong: rgba(255,255,255,0.94);
-      --border: rgba(148, 163, 184, 0.24);
-      --text: #14243d;
-      --muted: #607086;
-      --primary: #5b4df7;
-      --primary-2: #4338ca;
-      --accent: #0ea5a4;
-      --accent-2: #14b8a6;
-      --danger: #ef4444;
-      --success: #16a34a;
-      --shadow: 0 18px 45px rgba(15, 23, 42, 0.10);
-      --shadow-hover: 0 22px 52px rgba(15, 23, 42, 0.16);
-      --radius: 22px;
-      --radius-sm: 16px;
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface-2: #f7f8fa;
+      --line: #e2e6ec;
+      --text: #1a202c;
+      --muted: #6b7280;
+      --green: #059669;
+      --green-2: #047857;
+      --green-light: #d1fae5;
+      --red: #dc2626;
+      --gold: #d97706;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      margin: 0;
-      min-height: 100%;
-      font-family: Inter, Arial, sans-serif;
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif;
+      font-size: 14px;
       color: var(--text);
-      background:
-        radial-gradient(circle at top left, #dbeafe 0%, transparent 28%),
-        radial-gradient(circle at top right, #ddd6fe 0%, transparent 30%),
-        radial-gradient(circle at bottom left, #ccfbf1 0%, transparent 25%),
-        linear-gradient(135deg, var(--bg-1), var(--bg-2) 45%, var(--bg-3));
-      background-attachment: fixed;
+      background: var(--bg);
+      height: 100vh;
+      overflow: hidden;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background:
-        linear-gradient(120deg, rgba(255,255,255,0.18), transparent 40%),
-        linear-gradient(300deg, rgba(255,255,255,0.12), transparent 35%);
-      pointer-events: none;
-    }
+    button { font: inherit; cursor: pointer; }
+    textarea { font: inherit; }
 
+    /* ── Layout ────────────────────────────────────────────── */
     .app {
-      min-height: 100vh;
       display: grid;
-      grid-template-rows: 86px 1fr;
-      position: relative;
-      z-index: 1;
+      grid-template-rows: 52px 1fr;
+      height: 100vh;
     }
 
+    /* ── Topbar ─────────────────────────────────────────────── */
     .topbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 28px;
-      background: rgba(255,255,255,0.72);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 8px 30px rgba(15,23,42,0.06);
+      padding: 0 18px;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      z-index: 10;
     }
 
-    .brand {
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      background: var(--green);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    /* ── Shell ──────────────────────────────────────────────── */
+    .shell {
+      display: grid;
+      grid-template-columns: 272px 1fr 296px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ── SOURCES PANEL ──────────────────────────────────────── */
+    .sources-panel {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      overflow: hidden;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 34px;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-    }
-
-    .brand p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .topbar-right {
+    .panel-head {
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--line);
       display: flex;
-      gap: 12px;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .badge {
-      background: rgba(91, 77, 247, 0.10);
-      color: var(--primary-2);
-      border: 1px solid rgba(91, 77, 247, 0.18);
-      padding: 10px 14px;
-      border-radius: 999px;
-      font-size: 13px;
+    .panel-head-title {
+      font-size: 14px;
       font-weight: 700;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
     }
 
-    .generate-btn {
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: white;
-      border: none;
-      border-radius: 14px;
-      padding: 13px 20px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 14px 28px rgba(79,70,229,0.25);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .generate-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 18px 32px rgba(79,70,229,0.32);
-    }
-
-    .workspace {
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 330px 1fr 320px;
-      gap: 18px;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(18px);
-      overflow: hidden;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .panel:hover {
-      box-shadow: var(--shadow-hover);
-    }
-
-    .panel-header {
-      padding: 20px 20px 14px;
-      border-bottom: 1px solid var(--border);
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.90), rgba(255,255,255,0.65)),
-        linear-gradient(120deg, rgba(79,70,229,0.05), rgba(20,184,166,0.04));
-    }
-
-    .panel-title {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
-
-    .panel-subtitle {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .panel-body {
-      padding: 18px;
-    }
-
-    .stack {
-      display: grid;
-      gap: 16px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    input[type="file"],
-    select,
-    textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 14px;
-      font-size: 14px;
-      background: rgba(255,255,255,0.88);
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-    }
-
-    input[type="file"]:focus,
-    select:focus,
-    textarea:focus {
-      border-color: rgba(91,77,247,0.45);
-      box-shadow: 0 0 0 4px rgba(91,77,247,0.10);
-      transform: translateY(-1px);
-    }
-
-    .primary-btn,
-    .secondary-btn {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-    }
-
-    .primary-btn {
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: white;
-      box-shadow: 0 16px 28px rgba(79,70,229,0.24);
-    }
-
-    .primary-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 22px 34px rgba(79,70,229,0.28);
-    }
-
-    .secondary-btn {
-      background: linear-gradient(135deg, rgba(20,184,166,0.10), rgba(20,184,166,0.05));
-      color: #0f766e;
-      border: 1px solid rgba(20,184,166,0.18);
-    }
-
-    .secondary-btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .preview-hero {
-      padding: 24px;
-      border-bottom: 1px solid var(--border);
-      background:
-        radial-gradient(circle at top right, rgba(79,70,229,0.12), transparent 32%),
-        radial-gradient(circle at top left, rgba(20,184,166,0.12), transparent 30%),
-        linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.74));
-    }
-
-    .preview-hero h2 {
-      margin: 0 0 10px;
-      font-size: 38px;
-      line-height: 1.06;
-      letter-spacing: -0.03em;
-    }
-
-    .preview-hero p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.7;
-      max-width: 760px;
-    }
-
-    .chips {
+    .btn-add {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
+      align-items: center;
+      gap: 5px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 140ms;
     }
 
-    .chip {
-      background: rgba(255,255,255,0.75);
-      color: var(--primary-2);
-      padding: 10px 13px;
-      border-radius: 999px;
+    .btn-add:hover { background: var(--green-2); }
+    .btn-add:disabled { background: var(--muted); cursor: not-allowed; }
+
+    .sources-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .source-empty {
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--muted);
       font-size: 13px;
-      font-weight: 800;
-      border: 1px solid rgba(91,77,247,0.15);
-      box-shadow: 0 4px 10px rgba(15,23,42,0.04);
-      animation: floatChip 3.2s ease-in-out infinite;
+      line-height: 1.7;
     }
 
-    .chip:nth-child(2) { animation-delay: 0.4s; }
-    .chip:nth-child(3) { animation-delay: 0.8s; }
-
-    @keyframes floatChip {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
-    }
-
-    .preview-body {
-      padding: 18px 22px 24px;
-      display: grid;
-      gap: 16px;
-    }
-
-    .artifact-card {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      background: var(--panel-strong);
-      box-shadow: 0 8px 20px rgba(15,23,42,0.04);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .artifact-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 28px rgba(15,23,42,0.08);
-    }
-
-    .artifact-card h3 {
-      margin: 0 0 8px;
-      font-size: 19px;
-      font-weight: 900;
-    }
-
-    .artifact-card p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    .links {
-      display: grid;
-      gap: 10px;
-    }
-
-    .file-link {
+    .source-empty-icon {
+      font-size: 32px;
       display: block;
-      text-decoration: none;
-      padding: 13px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: linear-gradient(180deg, #ffffff, #f8fbff);
-      color: var(--text);
-      font-weight: 700;
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      margin-bottom: 10px;
     }
 
-    .file-link:hover {
-      background: #eef4ff;
-      border-color: rgba(91,77,247,0.25);
-      transform: translateX(4px);
+    .source-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 110ms;
+      user-select: none;
     }
 
-    .status-box {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      background: rgba(248,250,252,0.86);
-      font-size: 14px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      overflow-x: auto;
+    .source-item:hover { background: var(--surface-2); }
+
+    .source-cb {
+      width: 17px;
+      height: 17px;
+      border: 2px solid var(--line);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 130ms;
     }
 
-    .meta-grid {
-      display: grid;
-      gap: 12px;
+    .source-item.checked .source-cb {
+      background: var(--green);
+      border-color: var(--green);
     }
 
-    .meta-item {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
-      background: rgba(255,255,255,0.9);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    .source-cb svg { display: none; }
+    .source-item.checked .source-cb svg { display: block; }
+
+    .source-type-icon {
+      font-size: 15px;
+      flex-shrink: 0;
     }
 
-    .meta-item:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 22px rgba(15,23,42,0.07);
+    .source-name {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.4;
     }
 
-    .meta-item small {
-      display: block;
+    .source-del {
+      background: none;
+      border: none;
       color: var(--muted);
-      margin-bottom: 7px;
+      padding: 3px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 110ms, color 110ms;
+    }
+
+    .source-item:hover .source-del { opacity: 1; }
+    .source-del:hover { color: var(--red); }
+
+    .sources-footer {
+      padding: 8px 14px;
+      border-top: 1px solid var(--line);
       font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      color: var(--muted);
     }
 
-    .meta-item strong {
-      font-size: 22px;
-      font-weight: 900;
+    /* ── CHAT PANEL ─────────────────────────────────────────── */
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-2);
+      overflow: hidden;
+      border-right: 1px solid var(--line);
     }
 
-    .preview-frame {
+    .chat-head {
+      padding: 14px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      display: flex;
+      gap: 9px;
+      max-width: 88%;
+      animation: slideUp 180ms ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg.ai .msg-avatar { background: var(--green-light); }
+    .msg.user .msg-avatar { background: #dbeafe; }
+
+    .msg-bubble {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 9px 13px;
+      font-size: 13px;
+      line-height: 1.65;
+      box-shadow: var(--shadow);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.user .msg-bubble {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+    }
+
+    .msg-bubble video,
+    .msg-bubble audio {
+      display: block;
       width: 100%;
-      height: 540px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: white;
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      margin-top: 8px;
+      border-radius: 8px;
     }
 
-    .loading {
-      position: relative;
+    .msg-file-links {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .msg-file-link {
+      font-size: 11px;
+      color: var(--green);
+      text-decoration: none;
+      padding: 2px 7px;
+      border: 1px solid var(--green);
+      border-radius: 4px;
+      font-weight: 600;
+      transition: background 120ms;
+    }
+
+    .msg-file-link:hover { background: var(--green-light); }
+
+    .chat-input-area {
+      padding: 10px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .chat-textarea {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 9px 15px;
+      font-size: 13px;
+      resize: none;
+      outline: none;
+      max-height: 110px;
+      line-height: 1.5;
+      background: var(--surface-2);
+      color: var(--text);
+      transition: border-color 140ms, box-shadow 140ms;
+    }
+
+    .chat-textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(5,150,105,0.12);
+    }
+
+    .chat-send-btn {
+      width: 36px;
+      height: 36px;
+      background: var(--green);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 140ms, transform 140ms;
+    }
+
+    .chat-send-btn:hover { background: var(--green-2); transform: scale(1.06); }
+    .chat-send-btn:disabled { background: var(--line); transform: none; cursor: not-allowed; }
+
+    /* ── STUDIO PANEL ───────────────────────────────────────── */
+    .studio-panel {
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
     }
 
-    .loading::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      transform: translateX(-100%);
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255,255,255,0.45),
-        transparent
-      );
-      animation: shimmer 1.25s infinite;
+    .studio-head {
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
     }
 
-    @keyframes shimmer {
-      100% {
-        transform: translateX(100%);
-      }
+    .studio-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .pulse {
-      animation: pulse 1.4s infinite;
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.65; }
+    /* ── Artifact Card ──────────────────────────────────────── */
+    .artifact-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 11px 10px 10px;
+      cursor: pointer;
+      transition: border-color 140ms, box-shadow 140ms, background 140ms;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--surface);
+      min-height: 86px;
+      position: relative;
     }
 
-    @media (max-width: 1260px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
+    .artifact-card:not(.loading):not(.done):not(.error):hover {
+      border-color: var(--green);
+      box-shadow: var(--shadow-md);
+      background: #f0fdf9;
+    }
+
+    .artifact-card.loading {
+      cursor: default;
+      opacity: 0.75;
+    }
+
+    .artifact-card.done {
+      border-color: #6ee7b7;
+      background: #f0fdf4;
+      cursor: default;
+    }
+
+    .artifact-card.error {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .artifact-card.error:hover {
+      border-color: var(--red);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-icon { font-size: 20px; line-height: 1; }
+
+    .card-badge {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: var(--gold);
+      color: white;
+      border-radius: 3px;
+      padding: 1px 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .card-name {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .card-status {
+      font-size: 10px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .artifact-card.done .card-status { color: var(--green); }
+    .artifact-card.error .card-status { color: var(--red); }
+
+    .card-view-btn {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      background: var(--green);
+      color: white;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: background 120ms;
+    }
+
+    .card-view-btn:hover { background: var(--green-2); }
+
+    .card-actions {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .card-regen-btn, .card-del-btn {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 1px solid;
+      cursor: pointer;
+      background: transparent;
+      transition: background 120ms, color 120ms;
+      line-height: 1;
+    }
+
+    .card-regen-btn {
+      border-color: var(--muted);
+      color: var(--muted);
+    }
+    .card-regen-btn:hover { background: var(--surface-2); color: var(--text); }
+
+    .card-del-btn {
+      border-color: #fca5a5;
+      color: var(--red);
+    }
+    .card-del-btn:hover { background: #fef2f2; }
+
+    /* ── Spinner ─────────────────────────────────────────────── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .spinner {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 2px solid var(--line);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 650ms linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ── Generated list ─────────────────────────────────────── */
+    .gen-section {
+      border-top: 1px solid var(--line);
+      padding-top: 6px;
+    }
+
+    .gen-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 0 2px 6px;
+    }
+
+    .gen-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .gen-item:last-child { border-bottom: none; }
+
+    .gen-item-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .gen-item-link {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--green);
+      text-decoration: none;
+      padding: 2px 6px;
+      border: 1px solid #6ee7b7;
+      border-radius: 3px;
+      transition: background 120ms;
+    }
+
+    .gen-item-link:hover { background: var(--green-light); }
+
+    .gen-item-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-size: 12px;
+      line-height: 1;
+      transition: color 110ms;
+    }
+    .gen-item-del:hover { color: var(--red); }
+
+    /* ── Util ────────────────────────────────────────────────── */
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 220px 1fr 250px; }
+    }
+
+    @media (max-width: 680px) {
+      .shell { grid-template-columns: 1fr; }
+      .sources-panel, .studio-panel { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <h1>Studio Agent</h1>
-        <p>NotebookLM-style source-grounded artifact studio</p>
+<div class="app">
+
+  <!-- ── Topbar ─────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand-mark">S</div>
+    <span class="brand-name">Studio Agent</span>
+  </header>
+
+  <div class="shell">
+
+    <!-- ── LEFT: SOURCES ─────────────────────────────────── -->
+    <aside class="sources-panel">
+      <div class="panel-head">
+        <span class="panel-head-title">Kaynaklar</span>
+        <button class="btn-add" id="btnAddSource">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+            <path d="M5.5 1v9M1 5.5h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          Kaynak Ekle
+        </button>
       </div>
-      <div class="topbar-right">
-        <div class="badge" id="providerBadge">Provider: Claude</div>
-        <button class="generate-btn" form="uploadForm" type="submit">Generate</button>
+
+      <input type="file" id="fileInput" multiple accept=".md,.txt,.pdf,.docx,.doc" class="hidden" />
+
+      <div class="sources-list" id="sourcesList">
+        <div class="source-empty" id="sourceEmpty">
+          <span class="source-empty-icon">📂</span>
+          Henüz kaynak yok.<br>Bir dosya yükleyerek başlayın.
+        </div>
       </div>
-    </header>
 
-    <main class="workspace">
-      <section class="panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Knowledge Base</h2>
-          <p class="panel-subtitle">Kaynağı yükle, artifact türünü seç, üretimi başlat.</p>
+      <div class="sources-footer" id="sourcesFooter"></div>
+    </aside>
+
+    <!-- ── CENTER: CHAT ───────────────────────────────────── -->
+    <main class="chat-panel">
+      <div class="chat-head">Sohbet</div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai" id="welcomeMsg">
+          <div class="msg-avatar">🤖</div>
+          <div class="msg-bubble">Merhaba! Sol panelden kaynak dosyaları yükleyin, ardından bu kaynaklar hakkında soru sorabilir ya da sağ panelden bir artifact oluşturabilirsiniz.</div>
         </div>
-        <div class="panel-body">
-          <form id="uploadForm" class="stack">
-            <div>
-              <label for="knowledgeBase">Knowledge Base (.md)</label>
-              <input type="file" id="knowledgeBase" name="knowledgeBase" accept=".md" required />
-            </div>
+      </div>
 
-            <div>
-              <label for="artifactType">Artifact Türü</label>
-              <select id="artifactType" name="artifactType">
-                <option value="executive-summary">Executive Summary</option>
-                <option value="slide-deck">Slide Deck</option>
-                <option value="quiz">Quiz</option>
-                <option value="faq">FAQ</option>
-                <option value="worksheet">Worksheet</option>
-                <option value="audio-script">Audio Script</option>
-                <option value="infographic">Infographic</option>
-                <option value="video-package">Video Package</option>
-                <option value="teaching-outline">Teaching Outline</option>
-                <option value="summary-notes">Summary Notes</option>
-                <option value="decision-card">Decision Card</option>
-              </select>
-            </div>
-
-            <button class="primary-btn" type="submit">Artifact Üret</button>
-            <button class="secondary-btn" type="button" id="clearBtn">Sonucu Temizle</button>
-          </form>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="preview-hero">
-          <h2>Artifact Preview Studio</h2>
-          <p>
-            Burada üretilen artifact’in özeti, çıktı dosyaları ve canlı önizleme alanı gösterilir.
-          </p>
-          <div class="chips">
-            <div class="chip">Source-grounded</div>
-            <div class="chip">Schema-validated</div>
-            <div class="chip">NotebookLM-style workflow</div>
-          </div>
-        </div>
-
-        <div class="preview-body">
-          <div class="artifact-card" id="generationCard">
-            <h3>Generation Result</h3>
-            <p id="resultSummary">Henüz artifact üretilmedi.</p>
-          </div>
-
-          <div class="artifact-card">
-            <h3>Output Files</h3>
-            <div id="fileLinks" class="links">
-              <div class="status-box">Henüz dosya üretilmedi.</div>
-            </div>
-          </div>
-
-          <div class="artifact-card">
-            <h3>Live Preview</h3>
-            <iframe
-              id="artifactPreview"
-              class="preview-frame"
-              title="Artifact Preview"
-            ></iframe>
-          </div>
-
-          <div class="artifact-card">
-            <h3>Raw Response</h3>
-            <div id="result" class="status-box">Bekleniyor...</div>
-          </div>
-        </div>
-      </section>
-
-      <aside class="panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Run Metadata</h2>
-          <p class="panel-subtitle">Artifact üretimi ile ilgili özet bilgiler.</p>
-        </div>
-        <div class="panel-body">
-          <div class="meta-grid">
-            <div class="meta-item">
-              <small>Artifact</small>
-              <strong id="metaArtifact">-</strong>
-            </div>
-            <div class="meta-item">
-              <small>LLM Calls</small>
-              <strong id="metaCalls">-</strong>
-            </div>
-            <div class="meta-item">
-              <small>Duration</small>
-              <strong id="metaDuration">-</strong>
-            </div>
-            <div class="meta-item">
-              <small>Status</small>
-              <strong id="metaStatus">Bekleniyor</strong>
-            </div>
-          </div>
-        </div>
-      </aside>
+      <div class="chat-input-area">
+        <textarea class="chat-textarea" id="chatInput" rows="1" placeholder="Kaynaklar hakkında soru sorun…"></textarea>
+        <button class="chat-send-btn" id="chatSendBtn" title="Gönder">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M13.5 7.5L1.5 1.5l2 6-2 6 12-6z" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
     </main>
+
+    <!-- ── RIGHT: STUDIO ──────────────────────────────────── -->
+    <aside class="studio-panel">
+      <div class="studio-head">Studio</div>
+      <div class="studio-scroll">
+        <div class="studio-grid" id="studioGrid"></div>
+        <div class="gen-section hidden" id="genSection">
+          <div class="gen-section-title">Oluşturulanlar</div>
+          <div id="genList"></div>
+        </div>
+      </div>
+    </aside>
+
   </div>
+</div>
 
-  <script>
-    const form = document.getElementById("uploadForm");
-    const resultBox = document.getElementById("result");
-    const resultSummary = document.getElementById("resultSummary");
-    const fileLinks = document.getElementById("fileLinks");
-    const artifactPreview = document.getElementById("artifactPreview");
-    const clearBtn = document.getElementById("clearBtn");
-    const providerBadge = document.getElementById("providerBadge");
-    const generationCard = document.getElementById("generationCard");
+<script>
+// ─── Artifact definitions ────────────────────────────────────────────────────
+const ARTIFACTS = [
+  { type: "audio-asset",             name: "Sesli Özet",       icon: "🎵" },
+  { type: "slide-deck",              name: "Slayt Sunusu",     icon: "📊" },
+  { type: "video-asset",             name: "Video Özeti",      icon: "🎬" },
+  { type: "infographic",             name: "İnfografik",       icon: "📈", beta: true },
+  { type: "executive-summary",       name: "Yönetici Raporu",  icon: "📄" },
+  { type: "summary-notes",           name: "Özet Notlar",      icon: "📝" },
+  { type: "quiz",                    name: "Test",             icon: "✏️" },
+  { type: "faq",                     name: "SSS",              icon: "❓" },
+  { type: "jama-graphical-abstract", name: "Grafik Özet",      icon: "🔬", beta: true },
+  { type: "worksheet",               name: "Çalışma Kağıdı",   icon: "📋" },
+  { type: "audio-script",            name: "Ses Scripti",      icon: "🎙️" },
+  { type: "teaching-outline",        name: "Öğretim Planı",    icon: "👨‍🏫" },
+  { type: "decision-card",           name: "Karar Kartı",      icon: "⚡" },
+  { type: "video-package",           name: "Video Paketi",     icon: "📦" },
+];
 
-    const metaArtifact = document.getElementById("metaArtifact");
-    const metaCalls = document.getElementById("metaCalls");
-    const metaDuration = document.getElementById("metaDuration");
-    const metaStatus = document.getElementById("metaStatus");
+// ─── State ───────────────────────────────────────────────────────────────────
+let sources = [];     // { id, name, size, ext, checked }
+const cardState = {}; // type → { status: idle|loading|done|error, files, primaryUrl }
+ARTIFACTS.forEach(a => { cardState[a.type] = { status: "idle", files: [] }; });
 
-    function setLoadingState() {
-      resultBox.textContent = "Üretiliyor...";
-      resultSummary.textContent = "LLM çalışıyor, artifact üretiliyor...";
-      fileLinks.innerHTML = `<div class="status-box pulse">Dosyalar hazırlanıyor...</div>`;
-      artifactPreview.src = "";
-      metaStatus.textContent = "Çalışıyor";
-      generationCard.classList.add("loading");
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function esc(v) {
+  return String(v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function fmtSize(b) {
+  if (b < 1024) return `${b} B`;
+  if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / 1048576).toFixed(1)} MB`;
+}
+
+function fileIcon(ext) {
+  return { ".pdf": "📕", ".docx": "📘", ".doc": "📘", ".md": "📄", ".txt": "📄" }[ext] || "📄";
+}
+
+function primaryFile(files) {
+  const priority = [".mp4", ".mp3", ".html", ".svg", ".pptx", ".md", ".json"];
+  for (const ext of priority) {
+    const f = files.find(f => f.ext === ext);
+    if (f) return f;
+  }
+  return files[0] || null;
+}
+
+function selectedIds() {
+  return sources.filter(s => s.checked).map(s => s.id);
+}
+
+// ─── SOURCES ─────────────────────────────────────────────────────────────────
+const fileInput     = document.getElementById("fileInput");
+const btnAddSource  = document.getElementById("btnAddSource");
+const sourcesList   = document.getElementById("sourcesList");
+const sourceEmpty   = document.getElementById("sourceEmpty");
+const sourcesFooter = document.getElementById("sourcesFooter");
+
+btnAddSource.addEventListener("click", () => fileInput.click());
+
+fileInput.addEventListener("change", async () => {
+  const files = Array.from(fileInput.files);
+  if (!files.length) return;
+
+  btnAddSource.disabled = true;
+  btnAddSource.textContent = "Yükleniyor…";
+
+  try {
+    const fd = new FormData();
+    files.forEach(f => fd.append("files", f));
+    const res = await fetch("/api/sources", { method: "POST", body: fd });
+    const data = await res.json();
+    if (data.ok) {
+      data.uploaded.forEach(u => sources.push({ ...u, checked: true }));
+      renderSources();
     }
+  } finally {
+    fileInput.value = "";
+    btnAddSource.disabled = false;
+    btnAddSource.innerHTML = `<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v9M1 5.5h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Kaynak Ekle`;
+  }
+});
 
-    function clearLoadingState() {
-      generationCard.classList.remove("loading");
-    }
+function renderSources() {
+  const checkedCount = sources.filter(s => s.checked).length;
 
-    clearBtn.addEventListener("click", () => {
-      resultBox.textContent = "Bekleniyor...";
-      resultSummary.textContent = "Henüz artifact üretilmedi.";
-      fileLinks.innerHTML = `<div class="status-box">Henüz dosya üretilmedi.</div>`;
-      artifactPreview.src = "";
-      metaArtifact.textContent = "-";
-      metaCalls.textContent = "-";
-      metaDuration.textContent = "-";
-      metaStatus.textContent = "Bekleniyor";
-      providerBadge.textContent = "Provider: Claude";
-      form.reset();
-      clearLoadingState();
+  sourceEmpty.style.display = sources.length === 0 ? "block" : "none";
+  sourcesFooter.textContent = sources.length > 0
+    ? `${checkedCount} / ${sources.length} kaynak seçili`
+    : "";
+
+  Array.from(sourcesList.querySelectorAll(".source-item")).forEach(el => el.remove());
+
+  sources.forEach(src => {
+    const item = document.createElement("div");
+    item.className = `source-item${src.checked ? " checked" : ""}`;
+    item.dataset.id = src.id;
+    item.innerHTML = `
+      <div class="source-cb">
+        <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+          <polyline points="1,4.5 3.5,7 8,2" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="source-type-icon">${fileIcon(src.ext)}</span>
+      <span class="source-name" title="${esc(src.name)}">${esc(src.name)}</span>
+      <button class="source-del" title="Sil">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2 2l8 8M10 2L2 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    `;
+
+    item.addEventListener("click", e => {
+      if (e.target.closest(".source-del")) return;
+      src.checked = !src.checked;
+      renderSources();
     });
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    item.querySelector(".source-del").addEventListener("click", async e => {
+      e.stopPropagation();
+      await fetch(`/api/sources/${src.id}`, { method: "DELETE" });
+      sources = sources.filter(s => s.id !== src.id);
+      renderSources();
+    });
 
-      setLoadingState();
+    sourcesList.appendChild(item);
+  });
+}
 
-      const formData = new FormData(form);
+renderSources();
 
-      try {
-        const response = await fetch("/upload", {
-          method: "POST",
-          body: formData
-        });
+// ─── CHAT ────────────────────────────────────────────────────────────────────
+const chatMessagesEl = document.getElementById("chatMessages");
+const chatInput      = document.getElementById("chatInput");
+const chatSendBtn    = document.getElementById("chatSendBtn");
 
-        const data = await response.json();
-        resultBox.textContent = JSON.stringify(data, null, 2);
+function appendMsg(role, html) {
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+  div.innerHTML = `
+    <div class="msg-avatar">${role === "ai" ? "🤖" : "👤"}</div>
+    <div class="msg-bubble">${html}</div>
+  `;
+  chatMessagesEl.appendChild(div);
+  chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+  return div;
+}
 
-        if (!data.ok) {
-          resultSummary.textContent = data.error || "Bir hata oluştu.";
-          fileLinks.innerHTML = `<div class="status-box">Çıktı üretilemedi.</div>`;
-          artifactPreview.src = "";
-          metaStatus.textContent = "Hata";
-          clearLoadingState();
-          return;
-        }
+function appendArtifactMsg(name, files) {
+  const pf = primaryFile(files);
+  let preview = "";
+  if (pf?.ext === ".mp4") preview = `<video controls src="${pf.url}"></video>`;
+  else if (pf?.ext === ".mp3") preview = `<audio controls src="${pf.url}"></audio>`;
 
-        resultSummary.textContent = `${data.artifactType} başarıyla üretildi.`;
+  const links = files.map(f =>
+    `<a class="msg-file-link" href="${f.url}" target="_blank">${f.ext} ↗</a>`
+  ).join("");
 
-        metaArtifact.textContent = data.artifactType || "-";
-        metaCalls.textContent = data.stats?.llmCalls ?? "-";
-        metaDuration.textContent = data.stats?.durationMs ? `${data.stats.durationMs} ms` : "-";
-        metaStatus.textContent = "Tamamlandı";
+  appendMsg("ai", `<strong>${esc(name)}</strong> oluşturuldu!${preview}<div class="msg-file-links">${links}</div>`);
+}
 
-        let html = "";
-        let previewSet = false;
+chatInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
 
-        if (data.produced && data.produced.length > 0) {
-          data.produced.forEach((item) => {
-            const paths = item.outPath.split(",").map((p) => p.trim());
+chatInput.addEventListener("input", () => {
+  chatInput.style.height = "auto";
+  chatInput.style.height = Math.min(chatInput.scrollHeight, 110) + "px";
+});
 
-            paths.forEach((p) => {
-              const fileName = p.replace("outputs\\", "").replace("outputs/", "");
-              const previewUrl = `/outputs/${fileName}`;
+chatSendBtn.addEventListener("click", sendChat);
 
-              if (
-                !previewSet &&
-                (
-                  fileName.endsWith(".html") ||
-                  fileName.endsWith(".svg") ||
-                  fileName.endsWith(".md") ||
-                  fileName.endsWith(".json")
-                )
-              ) {
-                artifactPreview.src = previewUrl;
-                previewSet = true;
-              }
+async function sendChat() {
+  const text = chatInput.value.trim();
+  if (!text) return;
 
-              html += `
-                <a class="file-link" href="${previewUrl}" target="_blank">
-                  📄 ${fileName}
-                </a>
-              `;
-            });
-          });
-        }
+  chatInput.value = "";
+  chatInput.style.height = "auto";
+  chatSendBtn.disabled = true;
 
-        if (!html) {
-          html = `<div class="status-box">Çıktı dosyası bulunamadı.</div>`;
-        }
+  appendMsg("user", esc(text));
 
-        fileLinks.innerHTML = html;
-        clearLoadingState();
-      } catch (error) {
-        resultBox.textContent = error.message;
-        resultSummary.textContent = "İstek sırasında hata oluştu.";
-        fileLinks.innerHTML = `<div class="status-box">Sunucuya ulaşılamadı.</div>`;
-        artifactPreview.src = "";
-        metaStatus.textContent = "Hata";
-        clearLoadingState();
+  const loadingDiv = appendMsg("ai", '<span class="spinner"></span>');
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sourceIds: selectedIds(), message: text }),
+    });
+    const data = await res.json();
+    loadingDiv.remove();
+    appendMsg("ai", esc(data.ok ? data.response : `Hata: ${data.error}`));
+  } catch (err) {
+    loadingDiv.remove();
+    appendMsg("ai", esc(`Bağlantı hatası: ${err.message}`));
+  } finally {
+    chatSendBtn.disabled = false;
+  }
+}
+
+// ─── STUDIO ──────────────────────────────────────────────────────────────────
+const studioGrid = document.getElementById("studioGrid");
+const genSection  = document.getElementById("genSection");
+const genList     = document.getElementById("genList");
+
+function renderStudio() {
+  studioGrid.innerHTML = "";
+
+  ARTIFACTS.forEach(art => {
+    const st = cardState[art.type];
+    const card = document.createElement("div");
+    card.className = `artifact-card ${st.status}`;
+
+    let statusHtml = "";
+    let actionsEl = null;
+
+    if (st.status === "loading") {
+      statusHtml = `<div class="card-status"><span class="spinner"></span> Oluşturuluyor…</div>`;
+    } else if (st.status === "done") {
+      const pf = primaryFile(st.files);
+      statusHtml = `<div class="card-status">✓ Hazır</div>`;
+      actionsEl = document.createElement("div");
+      actionsEl.className = "card-actions";
+      if (pf) {
+        const viewBtn = document.createElement("a");
+        viewBtn.className = "card-view-btn";
+        viewBtn.href = pf.url;
+        viewBtn.target = "_blank";
+        viewBtn.textContent = "Görüntüle ↗";
+        actionsEl.appendChild(viewBtn);
       }
+      const regenBtn = document.createElement("button");
+      regenBtn.className = "card-regen-btn";
+      regenBtn.textContent = "🔄 Yenile";
+      regenBtn.addEventListener("click", e => { e.stopPropagation(); triggerGenerate(art); });
+      actionsEl.appendChild(regenBtn);
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "card-del-btn";
+      delBtn.textContent = "🗑️";
+      delBtn.title = "Oluşturulanı sil";
+      delBtn.addEventListener("click", e => { e.stopPropagation(); deleteArtifact(art.type); });
+      actionsEl.appendChild(delBtn);
+    } else if (st.status === "error") {
+      statusHtml = `<div class="card-status">✗ Hata — tekrar dene</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-icon">${art.icon}</span>
+        ${art.beta ? `<span class="card-badge">BETA</span>` : ""}
+      </div>
+      <div class="card-name">${art.name}</div>
+      ${statusHtml}
+    `;
+
+    if (actionsEl) card.appendChild(actionsEl);
+
+    if (st.status === "idle" || st.status === "error") {
+      card.addEventListener("click", () => triggerGenerate(art));
+    }
+
+    studioGrid.appendChild(card);
+  });
+}
+
+// artType → genList DOM element mapping
+const genListItems = {};
+
+function addToGenList(artType, name, files) {
+  const pf = primaryFile(files);
+  genSection.classList.remove("hidden");
+
+  // Replace existing entry if re-generated
+  if (genListItems[artType]) genListItems[artType].remove();
+
+  const item = document.createElement("div");
+  item.className = "gen-item";
+  item.innerHTML = `
+    <span class="gen-item-name" title="${esc(name)}">${esc(name)}</span>
+    ${pf ? `<a class="gen-item-link" href="${pf.url}" target="_blank">↗</a>` : ""}
+    <button class="gen-item-del" title="Kaldır">✕</button>
+  `;
+  item.querySelector(".gen-item-del").addEventListener("click", () => deleteArtifact(artType));
+  genList.appendChild(item);
+  genListItems[artType] = item;
+
+  if (!genList.children.length) genSection.classList.add("hidden");
+}
+
+async function deleteArtifact(artType) {
+  const st = cardState[artType];
+  const filePaths = (st.files || []).map(f => f.path).filter(Boolean);
+
+  if (filePaths.length) {
+    await fetch("/api/outputs", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paths: filePaths }),
+    }).catch(() => {});
+  }
+
+  cardState[artType] = { status: "idle", files: [] };
+  renderStudio();
+
+  if (genListItems[artType]) {
+    genListItems[artType].remove();
+    delete genListItems[artType];
+  }
+  if (!genList.children.length) genSection.classList.add("hidden");
+}
+
+async function triggerGenerate(art) {
+  const ids = selectedIds();
+  if (ids.length === 0) {
+    appendMsg("ai", "Lütfen önce sol panelden en az bir kaynak seçin.");
+    return;
+  }
+
+  cardState[art.type] = { status: "loading", files: [] };
+  renderStudio();
+  appendMsg("ai", `<strong>${esc(art.name)}</strong> oluşturuluyor… Bu birkaç dakika sürebilir.`);
+
+  try {
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sourceIds: ids, artifactType: art.type }),
     });
-  </script>
+    const data = await res.json();
+    const files = (data.produced || []).flatMap(p => p.files || []);
+
+    if (data.ok && files.length > 0) {
+      cardState[art.type] = { status: "done", files };
+      renderStudio();
+      appendArtifactMsg(art.name, files);
+      addToGenList(art.type, art.name, files);
+    } else {
+      const errMsg = data.failures?.map(f => f.error).join(", ") || data.error || "Bilinmeyen hata";
+      cardState[art.type] = { status: "error", files: [] };
+      renderStudio();
+      appendMsg("ai", `${esc(art.name)} oluşturulamadı: ${esc(errMsg)}`);
+    }
+  } catch (err) {
+    cardState[art.type] = { status: "error", files: [] };
+    renderStudio();
+    appendMsg("ai", `Bağlantı hatası: ${esc(err.message)}`);
+  }
+}
+
+renderStudio();
+</script>
 </body>
 </html>

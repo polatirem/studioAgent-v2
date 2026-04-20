@@ -5,7 +5,10 @@ outputs/*.pptx
 outputs/*.pdf
 outputs/*.svg
 outputs/*.md
+outputs/*.png
 !outputs/.gitkeep
+uploads/
+!uploads/.gitkeep
 .env
 .env.local
 *.log
@@ -14,3 +17,4 @@ outputs/*.md
 .idea/
 coverage/
 .claude-cache/
+.claude/

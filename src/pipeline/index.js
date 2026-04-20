@@ -19,18 +19,27 @@ const crypto = require("node:crypto");
 const path = require("node:path");
 const { performance } = require("node:perf_hooks");
 
-const { callLLMWithRetry } = require("../llm/claude-code");
+const { callSmartLLM: callLLMWithRetry } = require("../llm/smart-llm");
 const { extractJson } = require("../llm/extract-json");
 const { buildGeneratorPrompt, buildCriticPrompt, buildReviserPrompt } = require("../llm/prompts");
 const { loadSchema, validateArtifact } = require("../schemas");
 const { renderArtifact } = require("../render");
 const { ARTIFACT_TYPES } = require("../artifact-types");
+const { parseDocument } = require("./document-parser");
 
 const SCHEMA_VERSION = "studio-agent-2.0";
 
-function readSource(sourcePath) {
-  const raw = fs.readFileSync(sourcePath, "utf8");
-  const normalized = raw.replace(/\r\n/g, "\n").trim();
+async function readSource(sourcePath) {
+  const raw = await parseDocument(sourcePath);
+  let normalized = raw.replace(/\r\n/g, "\n").trim();
+  
+  // Güvenlik limiti: Dosya çok büyükse LLM prompt sınırlarını aşmamak için kırp
+  const MAX_CHARS = 150000; 
+  if (normalized.length > MAX_CHARS) {
+    console.log(`Uyarı: Dosya çok büyük (${normalized.length} karakter). İlk ${MAX_CHARS} karakter alınarak kırpıldı.`);
+    normalized = normalized.substring(0, MAX_CHARS) + "\n\n...[TRUNCATED DUE TO LENGTH LIMITS]...";
+  }
+
   return {
     path: sourcePath,
     content: raw,
@@ -178,7 +187,7 @@ async function compileOne({ artifactType, source, outDir, useCritic, maxRevision
 
 async function compile({ sourcePath, outDir, artifactTypes, useCritic = true, maxRevisions = 2, logger }) {
   const log = logger || ((line) => console.log(line));
-  const source = readSource(sourcePath);
+  const source = await readSource(sourcePath);
   log(`Source: ${path.relative(process.cwd(), sourcePath)}`);
   log(`  SHA-256: ${source.hash.slice(0, 12)}...`);
   log(`  Length:  ${source.normalized.length} chars`);
@@ -186,6 +195,7 @@ async function compile({ sourcePath, outDir, artifactTypes, useCritic = true, ma
 
   const t0 = performance.now();
   const results = [];
+  const failures = [];
   let totalCalls = 0;
 
   for (const artifactType of artifactTypes) {
@@ -203,11 +213,16 @@ async function compile({ sourcePath, outDir, artifactTypes, useCritic = true, ma
     } catch (error) {
       log(`  [${artifactType}] ✘ Failed: ${error.message}`);
       if (process.env.DEBUG) log(error.stack);
+      failures.push({
+        type: artifactType,
+        error: error.message,
+      });
     }
   }
 
   return {
     artifacts: results,
+    failures,
     stats: {
       llmCalls: totalCalls,
       durationMs: Math.round(performance.now() - t0),

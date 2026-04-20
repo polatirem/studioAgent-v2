@@ -51,6 +51,11 @@ const ARTIFACT_TYPES = [
     description: "Visual summary rendered as a structured SVG infographic."
   },
   
+  {
+    type: "jama-graphical-abstract",
+    description: "JAMA-style semantic graphical abstract representing study design, results and takeaway with clean aesthetic blocks."
+  },
+  
 
   // 🔥 YENİ VE EN KRİTİK EKLEME
   {
